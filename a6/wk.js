@@ -1,0 +1,1 @@
+(function(){var P=[];for(var i=0;i<3;i++)P.push(fetch("w"+i+".txt").then(function(r){return r.text()}));Promise.all(P).then(function(a){pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([a.join("")],{type:"text/javascript"}))})})();
