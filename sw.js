@@ -1,4 +1,4 @@
-const V='opena-v6';const FILES=['./', 'index.html', 'style.css', 'manifest.json', 'icon-192.png', 'icon-512.png', 'app.js', 'opena-enhance.js', 'c-43GLHXVP.js', 'c-BFWAQVX3.js', 'c-CE74RDNT.js', 'c-VHJCRJXZ.js', 'c-XBJ34TLT.js', 'w1.txt', 'w2.txt', 'w3.txt', 'w4.txt', 'w5.txt', 'w6.txt'];
+const V='opena-v7';const FILES=['./', 'index.html', 'style.css', 'manifest.json', 'icon-192.png', 'icon-512.png', 'app.js', 'opena-enhance.js', 'c-43GLHXVP.js', 'c-BFWAQVX3.js', 'c-CE74RDNT.js', 'c-VHJCRJXZ.js', 'c-XBJ34TLT.js', 'w1.txt', 'w2.txt', 'w3.txt', 'w4.txt', 'w5.txt', 'w6.txt'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.indexOf('opena-')===0&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>{const n=fetch(e.request).then(res=>{if(res.ok)caches.open(V).then(c=>c.put(e.request,res.clone()));return res}).catch(()=>r);return r||n}))});
