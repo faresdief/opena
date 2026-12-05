@@ -133,31 +133,45 @@
     'body.op-drawing #view{user-select:none;-webkit-user-select:none;}',
     '#op-ink{pointer-events:none;}',
     'body.op-drawing #op-ink{pointer-events:auto;touch-action:none;cursor:crosshair;}',
-    '#op-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));',
-    'width:54px;height:54px;border-radius:50%;border:0;display:none;place-items:center;',
-    'background:var(--acc);color:var(--bg);box-shadow:0 6px 18px rgba(0,0,0,.22);z-index:16;',
-    'font-size:22px;line-height:1;cursor:pointer;}',
-    '#op-fab.on{display:grid;}',
-    '#op-fab.active{box-shadow:0 0 0 3px var(--acc2),0 6px 18px rgba(0,0,0,.28);}',
-    '#op-bar{position:fixed;right:12px;bottom:calc(82px + env(safe-area-inset-bottom));',
-    'width:min(344px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);',
-    'border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:8px;z-index:16;display:none;}',
-    '#op-bar.on{display:block;}',
-    '.op-row{display:flex;gap:5px;align-items:center;}',
-    '.op-row+.op-row{margin-top:7px;}',
-    '.op-tool{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;',
-    'padding:6px 1px 4px;border:1px solid transparent;border-radius:11px;background:none;',
-    'color:var(--ink);font:inherit;font-size:9.5px;line-height:1.1;cursor:pointer;}',
-    '.op-tool svg{width:18px;height:18px;display:block;}',
-    '.op-tool.on{background:var(--acc2);border-color:var(--acc);}',
-    '.op-sw{width:27px;height:27px;border-radius:50%;border:2px solid var(--line);',
-    'background:var(--c);cursor:pointer;padding:0;flex:none;}',
+
+    /* ---- bottom dock ---- */
+    '#op-dock{position:fixed;left:0;right:0;bottom:0;z-index:16;display:none;',
+    'background:var(--card);border-top:1px solid var(--line);',
+    'padding:4px 6px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(0,0,0,.10);}',
+    '#op-dock.on{display:block;}',
+    '#op-dock.drawing{border-top:2px solid var(--acc);padding-top:3px;}',
+    '.op-drow{display:flex;align-items:center;gap:3px;}',
+    '.op-drow2{display:none;margin-top:4px;}',
+    '#op-dock.drawing .op-drow2{display:flex;}',
+    '#op-toggle{position:relative;width:44px;height:38px;border-radius:11px;border:1px solid var(--line);',
+    'background:var(--bg);color:var(--ink);display:grid;place-items:center;flex:none;padding:0;}',
+    '#op-toggle svg{width:19px;height:19px;}',
+    '#op-dock.drawing #op-toggle{background:var(--acc);border-color:var(--acc);color:var(--bg);}',
+    '#op-toggle .op-dot{position:absolute;right:3px;bottom:3px;width:9px;height:9px;border-radius:50%;',
+    'border:1px solid var(--card);background:var(--c);}',
+    '.op-pen{flex:1;min-width:0;height:38px;border:1px solid transparent;border-radius:10px;',
+    'background:none;color:var(--ink);display:grid;place-items:center;padding:0;}',
+    '.op-pen svg{width:19px;height:19px;}',
+    '.op-pen.on{background:var(--acc2);border-color:var(--acc);color:var(--acc);}',
+    '.op-mini{width:36px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--bg);',
+    'color:var(--ink);display:grid;place-items:center;flex:none;padding:0;}',
+    '.op-mini svg{width:17px;height:17px;}',
+    '.op-mini:disabled{opacity:.35;}',
+    '.op-colors{display:flex;align-items:center;gap:5px;flex:1;}',
+    '.op-sw{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:var(--c);',
+    'padding:0;flex:none;}',
     '.op-sw.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc2);}',
-    '.op-act{flex:1;padding:8px 6px;border-radius:11px;border:1px solid var(--line);',
-    'background:var(--bg);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;}',
-    '.op-act.done{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600;}',
-    '.op-act:disabled{opacity:.45;}',
-    '.op-sep{width:1px;align-self:stretch;background:var(--line);margin:0 2px;}',
+    '.op-guide{width:40px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--bg);',
+    'color:var(--ink);display:grid;place-items:center;flex:none;padding:0;}',
+    '.op-guide svg{width:17px;height:17px;}',
+    '.op-guide.on{background:var(--acc2);border-color:var(--acc);color:var(--acc);}',
+    '.op-sep{width:1px;height:22px;background:var(--line);margin:0 2px;flex:none;}',
+    '#op-done{height:32px;padding:0 11px;border-radius:9px;border:1px solid var(--acc);background:var(--acc);',
+    'color:var(--bg);font:inherit;font-size:12px;font-weight:600;flex:none;}',
+    'body.op-hasdock #view{padding-bottom:calc(var(--op-dock-h,52px) + 6px);}',
+    'body.op-hasdock #toast{bottom:calc(var(--op-dock-h,52px) + 18px);}',
+
+    /* ---- protractor ---- */
     '#op-protractor{position:fixed;z-index:3;pointer-events:none;display:none;',
     'transform-origin:50% 100%;will-change:transform;}',
     '#op-protractor.on{display:block;}',
@@ -182,51 +196,88 @@
     eraser: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h11"/><path d="M4.5 15.5l7-7 6 6-4.5 4.5H8z"/></svg>',
     line: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 19L20 5"/><circle cx="4" cy="19" r="1.6" fill="currentColor"/><circle cx="20" cy="5" r="1.6" fill="currentColor"/></svg>',
     protractor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 17a9 9 0 0118 0z"/><path d="M12 17V8"/></svg>',
-    compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 12V4"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>'
+    compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20.5l3-16 3 16"/><path d="M7.8 17h8.4"/><circle cx="12" cy="3.6" r="1.5" fill="currentColor"/></svg>',
+    undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h9a7 7 0 010 14H7"/></svg>',
+    clear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/></svg>'
   };
 
-  var fab = d.createElement('button');
-  fab.id = 'op-fab';
-  fab.type = 'button';
-  fab.setAttribute('aria-label', 'Draw on the document');
-  fab.innerHTML = ICONS.pen;
-  d.body.appendChild(fab);
+  /* the dock: one compact strip pinned to the very bottom edge */
+  var dock = d.createElement('div');
+  dock.id = 'op-dock';
+  dock.setAttribute('role', 'toolbar');
+  dock.setAttribute('aria-label', 'Drawing tools');
 
-  var bar = d.createElement('div');
-  bar.id = 'op-bar';
-  bar.setAttribute('role', 'toolbar');
-  bar.setAttribute('aria-label', 'Drawing tools');
-  var penRow = d.createElement('div');
-  penRow.className = 'op-row';
-  var colorRow = d.createElement('div');
-  colorRow.className = 'op-row';
-  var guideRow = d.createElement('div');
-  guideRow.className = 'op-row';
-  var actRow = d.createElement('div');
-  actRow.className = 'op-row';
-  bar.appendChild(penRow);
-  bar.appendChild(colorRow);
-  bar.appendChild(guideRow);
-  bar.appendChild(actRow);
-  d.body.appendChild(bar);
+  var row1 = d.createElement('div');
+  row1.className = 'op-drow';
+  var row2 = d.createElement('div');
+  row2.className = 'op-drow op-drow2';
+
+  var toggle = d.createElement('button');
+  toggle.id = 'op-toggle';
+  toggle.type = 'button';
+  toggle.setAttribute('aria-label', 'Draw on the document');
+
+  var pensWrap = d.createElement('div');
+  pensWrap.style.cssText = 'display:flex;align-items:center;gap:2px;flex:1;min-width:0;';
+
+  var undoBtn = d.createElement('button');
+  undoBtn.type = 'button';
+  undoBtn.id = 'op-undo';
+  undoBtn.className = 'op-mini';
+  undoBtn.setAttribute('aria-label', 'Undo');
+  undoBtn.setAttribute('title', 'Undo');
+  undoBtn.innerHTML = ICONS.undo;
+  undoBtn.addEventListener('click', undo);
+
+  var clearBtn = d.createElement('button');
+  clearBtn.type = 'button';
+  clearBtn.id = 'op-clear';
+  clearBtn.className = 'op-mini';
+  clearBtn.setAttribute('aria-label', 'Clear this page');
+  clearBtn.setAttribute('title', 'Clear this page');
+  clearBtn.innerHTML = ICONS.clear;
+  clearBtn.addEventListener('click', clearAll);
+
+  var colorWrap = d.createElement('div');
+  colorWrap.className = 'op-colors';
+
+  var sep = d.createElement('span');
+  sep.className = 'op-sep';
+
+  var doneBtn = d.createElement('button');
+  doneBtn.id = 'op-done';
+  doneBtn.type = 'button';
+  doneBtn.textContent = 'Done';
+  doneBtn.addEventListener('click', function () { setActive(false); });
+
+  row1.appendChild(toggle);
+  row1.appendChild(pensWrap);
+  row1.appendChild(undoBtn);
+  row1.appendChild(clearBtn);
+  row2.appendChild(colorWrap);
+  row2.appendChild(sep);
+  dock.appendChild(row1);
+  dock.appendChild(row2);
+  d.body.appendChild(dock);
 
   var penButtons = {};
   ['pen', 'ballpoint', 'pencil', 'highlighter', 'bold', 'eraser'].forEach(function (name) {
     var b = d.createElement('button');
     b.type = 'button';
-    b.className = 'op-tool';
+    b.className = 'op-pen';
     b.setAttribute('data-pen', name);
     b.setAttribute('aria-label', PENS[name].label);
-    b.innerHTML = ICONS[name] + '<span>' + PENS[name].label + '</span>';
+    b.setAttribute('title', PENS[name].label);
+    b.innerHTML = ICONS[name];
     b.addEventListener('click', function () { selectPen(name); });
-    penRow.appendChild(b);
+    pensWrap.appendChild(b);
     penButtons[name] = b;
   });
 
   var swatches = [];
 
   function buildSwatches() {
-    colorRow.innerHTML = '';
+    colorWrap.innerHTML = '';
     swatches = [];
     var list = state.pen === 'highlighter' ? HL_COLORS : INK_COLORS;
     var current = activeColor();
@@ -239,7 +290,7 @@
       b.setAttribute('aria-label', 'Colour ' + c);
       if (c === current) b.classList.add('on');
       b.addEventListener('click', function () { selectColor(c); });
-      colorRow.appendChild(b);
+      colorWrap.appendChild(b);
       swatches.push(b);
     });
   }
@@ -249,10 +300,17 @@
     swatches.forEach(function (s) {
       s.classList.toggle('on', s.getAttribute('data-color') === c);
     });
+    updateToggle();
   }
 
   function activeColor() {
     return state.pen === 'highlighter' ? state.hlColor : state.color;
+  }
+
+  function updateToggle() {
+    toggle.innerHTML = ICONS[state.pen] + '<span class="op-dot"></span>';
+    var dot = toggle.querySelector('.op-dot');
+    if (dot) dot.style.setProperty('--c', activeColor());
   }
 
   function selectPen(name) {
@@ -264,9 +322,10 @@
     Object.keys(penButtons).forEach(function (k) {
       penButtons[k].classList.toggle('on', k === name);
     });
-    colorRow.style.display = name === 'eraser' ? 'none' : 'flex';
+    colorWrap.style.display = name === 'eraser' ? 'none' : 'flex';
     buildSwatches();
     syncGuideButtons();
+    updateToggle();
     if (!state.active) setActive(true);
   }
 
@@ -275,10 +334,11 @@
   function makeGuideButton(name, label) {
     var b = d.createElement('button');
     b.type = 'button';
-    b.className = 'op-act';
+    b.className = 'op-guide';
     b.setAttribute('data-guide', name);
-    b.innerHTML = '<span style="display:inline-flex;align-items:center;gap:5px;justify-content:center">' +
-      '<span style="width:15px;height:15px;display:inline-block">' + ICONS[name] + '</span>' + label + '</span>';
+    b.setAttribute('aria-label', label);
+    b.setAttribute('title', label);
+    b.innerHTML = ICONS[name];
     b.addEventListener('click', function () {
       if (name === 'line') {
         state.line = !state.line;
@@ -294,68 +354,46 @@
       syncGuideButtons();
       if (!state.active) setActive(true);
     });
-    guideRow.appendChild(b);
+    row2.appendChild(b);
     guideButtons[name] = b;
     return b;
   }
 
-  makeGuideButton('line', 'Line');
+  makeGuideButton('line', 'Straight line');
   makeGuideButton('protractor', 'Protractor');
   makeGuideButton('compass', 'Compass');
+  row2.appendChild(doneBtn);
 
   function syncGuideButtons() {
     guideButtons.line.classList.toggle('on', state.line);
-    guideButtons.line.style.background = state.line ? 'var(--acc2)' : '';
-    guideButtons.line.style.borderColor = state.line ? 'var(--acc)' : '';
     guideButtons.compass.classList.toggle('on', state.compass);
-    guideButtons.compass.style.background = state.compass ? 'var(--acc2)' : '';
-    guideButtons.compass.style.borderColor = state.compass ? 'var(--acc)' : '';
     guideButtons.protractor.classList.toggle('on', state.protractor);
-    guideButtons.protractor.style.background = state.protractor ? 'var(--acc2)' : '';
-    guideButtons.protractor.style.borderColor = state.protractor ? 'var(--acc)' : '';
   }
 
-  var undoBtn = d.createElement('button');
-  undoBtn.type = 'button';
-  undoBtn.id = 'op-undo';
-  undoBtn.className = 'op-act';
-  undoBtn.textContent = 'Undo';
-  undoBtn.addEventListener('click', undo);
-
-  var clearBtn = d.createElement('button');
-  clearBtn.type = 'button';
-  clearBtn.id = 'op-clear';
-  clearBtn.className = 'op-act';
-  clearBtn.textContent = 'Clear';
-  clearBtn.addEventListener('click', clearAll);
-
-  var doneBtn = d.createElement('button');
-  doneBtn.type = 'button';
-  doneBtn.id = 'op-done';
-  doneBtn.className = 'op-act done';
-  doneBtn.textContent = 'Done';
-  doneBtn.addEventListener('click', function () { setActive(false); });
-
-  actRow.appendChild(undoBtn);
-  actRow.appendChild(clearBtn);
-  actRow.appendChild(doneBtn);
+  function measureDock() {
+    var h = dock.getBoundingClientRect().height;
+    if (h) d.documentElement.style.setProperty('--op-dock-h', Math.round(h) + 'px');
+  }
 
   function setActive(on) {
     state.active = on;
     d.body.classList.toggle('op-drawing', on);
-    fab.classList.toggle('active', on);
-    bar.classList.toggle('on', on);
+    dock.classList.toggle('drawing', on);
     if (!on) {
       state.drawing = null;
       state.erasing = null;
       state.pan = null;
     }
+    measureDock();
     paint();
   }
 
-  fab.addEventListener('click', function () {
+  toggle.addEventListener('click', function () {
     setActive(!state.active);
   });
+
+  selectPen(state.pen);
+  updateToggle();
 
   /* ---------------- protractor ---------------- */
 
@@ -467,7 +505,9 @@
     prot.classList.toggle('on', on);
     if (on && !protState.placed) {
       protState.x = Math.max(8, (window.innerWidth - PW) / 2);
-      protState.y = Math.round(window.innerHeight * 0.42);
+      var dh = dock.getBoundingClientRect().height || 0;
+      protState.y = Math.min(Math.round(window.innerHeight * 0.42),
+        Math.max(8, window.innerHeight - PH - dh - 24));
       protState.placed = true;
     }
     placeProtractor();
@@ -959,12 +999,14 @@
   function refreshChrome() {
     var key = docKey();
     var drawable = !!key && !!surface();
-    fab.classList.toggle('on', drawable);
+    dock.classList.toggle('on', drawable);
+    d.body.classList.toggle('op-hasdock', drawable);
     // a re-render can drop the surface for a frame; only leaving the document
     // should end drawing mode, so that zooming never turns the pen off
     if (!key) setActive(false);
     undoBtn.disabled = !state.undo.length;
     clearBtn.disabled = !state.strokes.length;
+    measureDock();
   }
 
   /* ---------------- following the app ---------------- */
@@ -973,7 +1015,7 @@
   window.addEventListener('resize', function () {
     if (state.protractor) {
       protState.x = Math.min(protState.x, window.innerWidth - 60);
-      protState.y = Math.min(protState.y, window.innerHeight - 60);
+      protState.y = Math.min(protState.y, window.innerHeight - PH - 24);
       placeProtractor();
     }
     schedulePaint();
