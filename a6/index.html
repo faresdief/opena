@@ -1,12 +1,20 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Opena for Android 6</title>
-<link rel="stylesheet" href="style.css"></head>
+<link rel="stylesheet" href="3-style.css">
+<script>
+(function(){window.__oe=function(m,l){try{var e=document.getElementById("err");if(e){e.style.display="block";e.textContent="Error: "+m+(l?" (line "+l+")":"");}}catch(x){}};
+window.onerror=function(m,s,l,c,er){window.__oe(m,l);return false;};})();
+</script>
+</head>
 <body class="t-light">
-<div id="bar"><button id="open">Open</button><button id="zm">−</button><button id="zp">+</button><button id="fit">Fit</button><span id="info"></span><button id="go">Go</button><button id="theme">◐</button></div>
+<div id="bar"><button id="open">Open</button><button id="zm">&minus;</button><button id="zp">+</button><button id="fit">Fit</button><span id="info"></span><button id="go">Go</button><button id="theme">&#9680;</button><button id="dbgbtn">?</button></div>
 <div id="name"></div>
+<div id="err"></div>
 <div id="view"><div id="pages"></div>
-<div id="home"><div class="logo">O</div><h1>Opena for Android 6</h1><p>A light PDF reader. Works offline.</p><button id="open2" class="big">Open a PDF</button></div></div>
+<div id="home"><div class="logo">O</div><h1>Opena for Android 6</h1><p>A light PDF reader. Works offline.</p><button id="open2" class="big">Open a PDF</button><div id="ver">v1.1</div></div></div>
+<div id="load"><div class="spin"></div><div id="loadtxt">Opening&hellip;</div></div>
+<div id="dbg"></div>
 <div id="toast"></div>
 <input id="file" type="file" accept="application/pdf,.pdf" style="display:none">
-<script src="pdf.min.js"></script><script src="reader.js"></script><script src="wk.js"></script>
+<script src="1-poly.js"></script><script src="5-pdf.min.js"></script><script src="6-pdf.worker.min.js"></script><script src="2-reader.js"></script>
 </body></html>
