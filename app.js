@@ -25,11 +25,11 @@ var nt={},V={async pdfjs(){return nt.pdfjs||(nt.pdfjs=(async()=>{let t=await imp
     prev = stop;
     b.setAttribute('data-stop', stop);
     b.setAttribute('aria-label', t === 'dark' ? 'Theme: dark' : 'Theme: light');
+    if (meta) meta.content = COL[t];
   };
   const set = (t) => {
     root.dataset.theme = t;
     try { localStorage.setItem('theme', t); } catch (e) {}
-    if (meta) meta.content = COL[t];
     paint();
   };
   if (root.dataset.theme === 'sepia') set('light');
