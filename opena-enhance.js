@@ -1077,3 +1077,363 @@
   refreshChrome();
   paint();
 })();
+
+/* ============================================================
+ * Reader controls and motion pass — 2026-12-31
+ *
+ * Adds the three controls Fares asked for (previous, next, download
+ * the original file) as one strip under the page, and puts the motion
+ * effects on elements that already exist. Nothing else is added and
+ * nothing in the built bundle is touched; if this file fails the app
+ * behaves exactly as before.
+ * ============================================================ */
+(function () {
+  'use strict';
+  if (window.__openaReaderNav) return;
+  window.__openaReaderNav = true;
+
+  var d = document;
+  var RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function css(id, text) {
+    if (d.getElementById(id)) return;
+    var s = d.createElement('style');
+    s.id = id;
+    s.textContent = text;
+    (d.head || d.documentElement).appendChild(s);
+  }
+
+  css('op-nav-css', [
+    /* ---- the reader strip, under the page ---- */
+    '#pgnav{position:fixed;left:50%;bottom:calc(72px + env(safe-area-inset-bottom));transform:translateX(-50%);',
+    '  display:flex;align-items:center;gap:6px;padding:6px;border-radius:16px;z-index:16;',
+    '  background:color-mix(in srgb,var(--card) 93%,transparent);border:1px solid var(--line);',
+    '  box-shadow:0 6px 22px rgba(20,18,12,.16);backdrop-filter:blur(10px)}',
+    '#pgnav[hidden]{display:none}',
+    '#pgnav button{font:inherit;font-size:20px;line-height:1;border:1px solid var(--line);background:var(--card);color:var(--ink);',
+    '  width:44px;height:40px;border-radius:12px;cursor:pointer;display:grid;place-items:center;',
+    '  transition:transform .12s ease,background .15s ease}',
+    '#pgnav button:hover{background:var(--acc2)}',
+    '#pgnav button:active{transform:scale(.93)}',
+    '#pgnav button[disabled]{opacity:.32;cursor:default}',
+    '#pgnav #pgind{min-width:70px;text-align:center;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}',
+    '#pgnav #pgdl{margin-left:2px}',
+
+    /* ---- 2. closing a file is press-and-hold ---- */
+    '#panel .row .x{position:relative;isolation:isolate;border-radius:50%;padding:2px 8px}',
+    '#panel .row .x::before{content:"";position:absolute;inset:-4px;z-index:-1;border-radius:50%;background:currentColor;',
+    '  opacity:.26;transform:scaleX(var(--hold,0));transform-origin:100% 50%;transition:transform .05s linear,opacity .18s ease}',
+    '#panel .row .x.holding{color:#d8453a}',
+    '#panel .row .x.armed::before{opacity:.5}',
+
+    /* ---- 3. the primary button leans toward the cursor ---- */
+    '.btn.primary{will-change:translate}',
+
+    /* ---- 6. Open turns into a progress bar while the file is read ---- */
+    '#btn-open.op-loading,#btn-open2.op-loading{position:relative;overflow:hidden;isolation:isolate;cursor:progress}',
+    '#btn-open.op-loading::after,#btn-open2.op-loading::after{content:"";position:absolute;inset:0;z-index:-1;',
+    '  background:currentColor;opacity:.2;transform:scaleX(var(--up,0));transform-origin:left center;transition:transform .16s linear}',
+
+    /* ---- 10. the bookmark star wobbles when it is toggled ---- */
+    '@keyframes opStar{0%{transform:scale(1)}22%{transform:scale(.78)}46%{transform:scale(1.22) rotate(-9deg)}',
+    '  64%{transform:scale(.94) rotate(6deg)}80%{transform:scale(1.08) rotate(-3deg)}100%{transform:scale(1)}}',
+    '#btn-bm.op-pop{animation:opStar .6s cubic-bezier(.22,.68,.32,1) both;transform-origin:50% 50%}',
+
+    '@media (prefers-reduced-motion: reduce){',
+    '  #panel .row .x::before{transition:opacity .2s ease}',
+    '  #pgnav button{transition:none}',
+    '  #btn-bm.op-pop{animation:none}',
+    '}'
+  ].join('\n'));
+
+  /* ---------- remember the files the app is given, so we can hand them back ---------- */
+  var files = [];
+  function remember(list) {
+    if (!list) return;
+    for (var i = 0; i < list.length; i++) {
+      if (!list[i] || !list[i].name) continue;
+      files = files.filter(function (f) { return f.name !== list[i].name; });
+      files.push(list[i]);
+    }
+  }
+  d.addEventListener('change', function (e) {
+    if (e.target && e.target.type === 'file') remember(e.target.files);
+  }, true);
+  d.addEventListener('drop', function (e) {
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) remember(e.dataTransfer.files);
+  }, true);
+
+  function currentName() {
+    var t = (d.title || '').split('·')[0].trim();
+    return t || '';
+  }
+  function currentFile() {
+    var n = currentName();
+    for (var i = files.length - 1; i >= 0; i--) if (files[i].name === n) return files[i];
+    return files.length ? files[files.length - 1] : null;
+  }
+
+  /* ---------- the strip under the page ---------- */
+  var dock = d.createElement('div');
+  dock.id = 'pgnav';
+  dock.hidden = true;
+  dock.setAttribute('role', 'group');
+  dock.setAttribute('aria-label', 'Page navigation');
+  dock.innerHTML =
+    '<button id="pgprev" aria-label="Previous page" title="Previous page">\u2039</button>' +
+    '<span id="pgind" aria-live="polite">1 / 1</span>' +
+    '<button id="pgnext" aria-label="Next page" title="Next page">\u203A</button>' +
+    '<button id="pgdl" aria-label="Download the original file" title="Download the original file">\u2913</button>';
+  d.body.appendChild(dock);
+
+  var prevB = dock.querySelector('#pgprev');
+  var nextB = dock.querySelector('#pgnext');
+  var dlB = dock.querySelector('#pgdl');
+  var ind = dock.querySelector('#pgind');
+
+  function pages() {
+    return [].slice.call(d.querySelectorAll('#view .page'));
+  }
+  function currentIndex() {
+    var ps = pages();
+    if (!ps.length) return -1;
+    var view = d.querySelector('#view');
+    var mid = (view ? view.getBoundingClientRect().top : 0) + (view ? view.clientHeight / 2 : 300);
+    for (var i = ps.length - 1; i >= 0; i--) if (ps[i].getBoundingClientRect().top <= mid) return i;
+    return 0;
+  }
+  function goTo(i) {
+    var ps = pages();
+    if (!ps.length) return;
+    i = Math.max(0, Math.min(ps.length - 1, i));
+    var view = d.querySelector('#view');
+    var top = ps[i].offsetTop - 8;
+    if (view) {
+      if (RM || !view.scrollTo) view.scrollTop = top;
+      else view.scrollTo({ top: top, behavior: 'smooth' });
+    }
+    sync();
+  }
+  function sync() {
+    var ps = pages();
+    if (!ps.length) { dock.hidden = true; return; }
+    dock.hidden = false;
+    var i = currentIndex();
+    ind.textContent = (i + 1) + ' / ' + ps.length;
+    prevB.disabled = i <= 0;
+    nextB.disabled = i >= ps.length - 1;
+    var f = currentFile();
+    dlB.disabled = !f;
+    dlB.title = f ? ('Download ' + f.name) : 'Download the original file';
+  }
+
+  prevB.addEventListener('click', function () { goTo(currentIndex() - 1); });
+  nextB.addEventListener('click', function () { goTo(currentIndex() + 1); });
+  dlB.addEventListener('click', function () {
+    var f = currentFile();
+    if (!f) return;
+    var a = d.createElement('a');
+    a.href = URL.createObjectURL(f);
+    a.download = f.name;
+    d.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  });
+
+  var viewEl = d.querySelector('#view');
+  if (viewEl) viewEl.addEventListener('scroll', function () { requestAnimationFrame(sync); }, { passive: true });
+  new MutationObserver(function () { requestAnimationFrame(sync); })
+    .observe(d.body, { childList: true, subtree: true });
+  setInterval(sync, 1200);
+  sync();
+
+  /* ---------- 2. closing a file is press-and-hold ---------- */
+  (function () {
+    var HOLD = 620, el = null, start = 0, raf = 0, armed = false, done = false;
+    function set(e, v) { if (e) e.style.setProperty('--hold', v.toFixed(3)); }
+    function tick(t) {
+      if (!el) return;
+      var p = Math.min(1, (t - start) / HOLD);
+      set(el, p);
+      if (p >= 1) { done = true; el.classList.add('armed'); end(); return; }
+      raf = requestAnimationFrame(tick);
+    }
+    function end() {
+      var e = el; cancelAnimationFrame(raf); el = null;
+      if (!e) return;
+      if (done) { armed = true; e.click(); armed = false; }
+      e.classList.remove('holding', 'armed');
+      set(e, 0);
+      done = false;
+    }
+    d.addEventListener('pointerdown', function (e) {
+      var x = e.target.closest && e.target.closest('#panel .row .x');
+      if (!x || (e.button !== undefined && e.button !== 0)) return;
+      el = x; start = performance.now(); done = false;
+      x.classList.add('holding'); set(x, 0);
+      raf = requestAnimationFrame(tick);
+    }, true);
+    d.addEventListener('pointerup', function () { if (el && !done) end(); }, true);
+    d.addEventListener('pointercancel', function () { if (el && !done) end(); }, true);
+    d.addEventListener('click', function (e) {
+      var x = e.target.closest && e.target.closest('#panel .row .x');
+      if (!x || armed || e.detail === 0) return;
+      e.stopPropagation(); e.preventDefault();
+    }, true);
+  })();
+
+  /* ---------- 3. the primary button leans toward the cursor ---------- */
+  (function () {
+    if (RM || !window.matchMedia || matchMedia('(pointer:coarse)').matches) return;
+    var SEL = '.btn.primary', el = null, raf = 0, mx = 0, my = 0, tx = 0, ty = 0, MAX = 5;
+    function loop() {
+      mx += (tx - mx) * 0.18; my += (ty - my) * 0.18;
+      if (el) el.style.translate = mx.toFixed(2) + 'px ' + my.toFixed(2) + 'px';
+      if (Math.abs(tx - mx) > 0.08 || Math.abs(ty - my) > 0.08 || tx || ty) raf = requestAnimationFrame(loop);
+      else { raf = 0; if (el) { el.style.translate = ''; el = null; } }
+    }
+    d.addEventListener('pointermove', function (e) {
+      var next = e.target.closest ? e.target.closest(SEL) : null;
+      if (next !== el) { if (el) el.style.translate = ''; el = next; mx = my = tx = ty = 0; }
+      if (!el) return;
+      var r = el.getBoundingClientRect();
+      tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width / 2))) * MAX;
+      ty = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height / 2))) * MAX;
+      if (!raf) raf = requestAnimationFrame(loop);
+    }, { passive: true });
+    d.addEventListener('pointerleave', function () { if (el) el.style.translate = ''; el = null; tx = ty = 0; }, true);
+  })();
+
+  /* ---------- 6. Open becomes a progress bar while the file is read ---------- */
+  (function () {
+    var btns = [d.getElementById('btn-open'), d.getElementById('btn-open2')].filter(Boolean);
+    if (!btns.length) return;
+    function set(v) { btns.forEach(function (b) { b.style.setProperty('--up', Math.max(0, Math.min(1, v)).toFixed(3)); }); }
+    function startBar() {
+      btns.forEach(function (b) { b.classList.add('op-loading'); });
+      set(0.05);
+      var t0 = performance.now();
+      var n0 = d.querySelectorAll('#view .page').length;
+      (function watch() {
+        var n = d.querySelectorAll('#view .page').length;
+        var p = Math.min(0.9, 0.05 + (performance.now() - t0) / 1600);
+        set(p);
+        if (n !== n0 || performance.now() - t0 > 2600) {
+          set(1);
+          setTimeout(function () {
+            btns.forEach(function (b) { b.classList.remove('op-loading'); });
+            set(0);
+          }, 260);
+          return;
+        }
+        requestAnimationFrame(watch);
+      })();
+    }
+    d.addEventListener('change', function (e) {
+      if (e.target && e.target.type === 'file' && e.target.files && e.target.files.length) startBar();
+    }, true);
+    d.addEventListener('drop', function (e) {
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) startBar();
+    }, true);
+  })();
+
+  /* ---------- 7. the panel and the menus open out of their button ---------- */
+  (function () {
+    if (RM) return;
+    function fromButton(el, btn) {
+      if (!el || !btn) return;
+      var a = btn.getBoundingClientRect(), b = el.getBoundingClientRect();
+      if (!a.width || !b.width) return;
+      var dx = (a.left + a.width / 2) - (b.left + b.width / 2);
+      var dy = (a.top + a.height / 2) - (b.top + b.height / 2);
+      var sx = Math.max(0.25, a.width / b.width), sy = Math.max(0.2, a.height / b.height);
+      el.animate([
+        { transformOrigin: '50% 50%', transform: 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ')', opacity: 0.3 },
+        { transformOrigin: '50% 50%', transform: 'translate(0,0) scale(1.01,1.01)', opacity: 1, offset: 0.75 },
+        { transformOrigin: '50% 50%', transform: 'none', opacity: 1 }
+      ], { duration: 340, easing: 'cubic-bezier(.2,.9,.25,1.02)' });
+    }
+    function watch(el, btn) {
+      if (!el) return;
+      var was = el.classList.contains('on');
+      new MutationObserver(function () {
+        var on = el.classList.contains('on');
+        if (on && !was) fromButton(el, btn);
+        was = on;
+      }).observe(el, { attributes: true, attributeFilter: ['class'] });
+    }
+    watch(d.getElementById('panel'), d.getElementById('btn-files'));
+    watch(d.getElementById('menu'), d.getElementById('btn-tools'));
+    watch(d.getElementById('aapanel'), d.getElementById('btn-aa'));
+  })();
+
+  /* ---------- 8. the search field grows out of its icon ---------- */
+  (function () {
+    if (RM) return;
+    var btn = d.getElementById('btn-search'), bar = d.getElementById('sbar'), input = d.getElementById('sq');
+    if (!btn || !bar || !input) return;
+    btn.addEventListener('click', function () {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          if (!bar.classList.contains('on')) return;
+          var a = btn.getBoundingClientRect(), b = input.getBoundingClientRect();
+          if (!a.width || !b.width) return;
+          var dx = (a.left + a.width / 2) - (b.left + b.width / 2);
+          var dy = (a.top + a.height / 2) - (b.top + b.height / 2);
+          var sx = Math.max(0.08, a.width / b.width), sy = Math.max(0.3, a.height / b.height);
+          input.animate([
+            { transformOrigin: '50% 50%', transform: 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ')', opacity: 0.2 },
+            { transformOrigin: '50% 50%', transform: 'translate(0,0) scale(1.02,1.02)', opacity: 1, offset: 0.72 },
+            { transformOrigin: '50% 50%', transform: 'none', opacity: 1 }
+          ], { duration: 540, easing: 'cubic-bezier(.18,.9,.22,1.04)' });
+        });
+      });
+    });
+  })();
+
+  /* ---------- 9. numbers tilt while the list scrolls fast ---------- */
+  (function () {
+    if (RM) return;
+    var SEL = '#panel .sz, .bar .pg';
+    function attach(scroller) {
+      if (!scroller) return;
+      var lastY = scroller.scrollTop, lastT = performance.now(), vel = 0, raf = 0, els = [], stop;
+      function loop() {
+        vel *= 0.88;
+        var deg = Math.max(-9, Math.min(9, vel * 1.6));
+        if (Math.abs(deg) < 0.05) deg = 0;
+        els.forEach(function (el) { el.style.rotate = deg ? deg.toFixed(2) + 'deg' : ''; });
+        if (deg !== 0 || Math.abs(vel) > 0.02) raf = requestAnimationFrame(loop);
+        else { raf = 0; els.forEach(function (el) { el.style.rotate = ''; }); }
+      }
+      scroller.addEventListener('scroll', function () {
+        var y = scroller.scrollTop, t = performance.now(), dt = Math.max(8, t - lastT);
+        vel = (y - lastY) / dt * 16; lastY = y; lastT = t;
+        if (!raf) {
+          els = [].slice.call(d.querySelectorAll(SEL));
+          if (!els.length) return;
+          raf = requestAnimationFrame(loop);
+        }
+        clearTimeout(stop);
+        stop = setTimeout(function () { vel = 0; els.forEach(function (el) { el.style.rotate = ''; }); }, 620);
+      }, { passive: true });
+    }
+    attach(d.getElementById('panel'));
+    attach(d.getElementById('view'));
+  })();
+
+  /* ---------- 10. the bookmark star wobbles when it is toggled ---------- */
+  (function () {
+    var b = d.getElementById('btn-bm');
+    if (!b) return;
+    b.addEventListener('click', function () {
+      if (RM) return;
+      requestAnimationFrame(function () {
+        b.classList.remove('op-pop');
+        void b.offsetWidth;
+        b.classList.add('op-pop');
+      });
+    });
+    b.addEventListener('animationend', function () { b.classList.remove('op-pop'); });
+  })();
+})();
