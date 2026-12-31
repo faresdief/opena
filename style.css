@@ -65,3 +65,32 @@ mark.hit{background:#ffd0a0;color:#2b2a27;border-radius:3px}mark.hit.cur{backgro
 @media(max-width:600px){.logo{display:none}.ibtn{width:34px;font-size:17px}header{gap:4px;padding:8px 6px}.btn.sm{padding:6px 10px}}
 .xl{padding:10px 8px 60px}.xl-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;position:sticky;top:0;background:var(--bg);z-index:2}.xl-tabs button{border:1px solid var(--line);background:transparent;color:inherit;border-radius:8px;padding:6px 12px;white-space:nowrap;font:inherit;font-size:14px}.xl-tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .xl-box{overflow:auto;max-height:calc(100vh - 150px)}.xl table{border-collapse:collapse;font:13px/1.4 system-ui,sans-serif}.xl td,.xl th{border:1px solid var(--line);padding:4px 8px;white-space:pre;max-width:320px;overflow:hidden;text-overflow:ellipsis}.xl th{position:sticky;left:0;background:var(--bg);color:var(--mute);font-weight:400;text-align:right}
+
+/* ===== three-stop theme switch: light / middle / dark (or sepia) ===== */
+#btn-theme.theme-sw{position:relative;display:inline-flex;align-items:center;justify-content:center;width:54px;height:26px;padding:0;border:0;background:none;cursor:pointer}
+#btn-theme.theme-sw .theme-sw-track{position:relative;display:block;flex:none;width:54px;height:26px;border-radius:999px;
+  background:var(--card);border:1px solid var(--line);box-sizing:border-box;transform-origin:50% 50%;
+  transition:transform .34s cubic-bezier(.34,1.56,.64,1),border-color .25s ease}
+#btn-theme.theme-sw:active .theme-sw-track{transform:scale(1.05,.92)}
+#btn-theme.theme-sw .theme-sw-i{position:absolute;top:50%;display:grid;place-items:center;width:12px;height:12px;margin-top:-6px;
+  color:var(--mute);pointer-events:none}
+#btn-theme.theme-sw .theme-sw-i svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#btn-theme.theme-sw .theme-sw-i.s0{left:6px}
+#btn-theme.theme-sw .theme-sw-i.s1{left:21px}
+#btn-theme.theme-sw .theme-sw-i.s2{right:6px}
+#btn-theme.theme-sw .theme-sw-knob{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;
+  background:var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.3);translate:0 0;transform-origin:0% 50%;
+  transition:translate .34s cubic-bezier(.3,1.35,.5,1)}
+#btn-theme.theme-sw[data-stop="1"] .theme-sw-knob{translate:15px 0}
+#btn-theme.theme-sw[data-stop="2"] .theme-sw-knob{translate:30px 0}
+@keyframes btnthemethemeswSwSquash{0%{scale:1 1}32%{scale:1.42 .76}66%{scale:.92 1.1}100%{scale:1 1}}
+#btn-theme.theme-sw .theme-sw-knob.travelling{animation:btnthemethemeswSwSquash .46s cubic-bezier(.3,.8,.4,1) both}
+@media (prefers-reduced-motion: reduce){
+  #btn-theme.theme-sw .theme-sw-knob{transition:none}
+  #btn-theme.theme-sw .theme-sw-knob.travelling{animation:none}
+  #btn-theme.theme-sw:active .theme-sw-track{transform:none}
+}
+
+/* origin follows the current stop so the squash always grows inward, whatever changed the state */
+#btn-theme.theme-sw .theme-sw-knob{transform-origin:0% 50%}
+#btn-theme.theme-sw[data-stop="1"] .theme-sw-knob,#btn-theme.theme-sw[data-stop="2"] .theme-sw-knob{transform-origin:100% 50%}
